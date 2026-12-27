@@ -17,7 +17,7 @@ Lector de texto a voz (TTS) para Linux escrito en **Go puro** con interfaz gráf
 - [`piper`](https://github.com/rhasspy/piper) (`/home/jam/.local/bin/piper` por defecto, o configurable)
 - `aplay` (paquete `alsa-utils`, `/usr/bin/aplay`)
 - `wl-paste` (Wayland) y/o `xclip` / `xsel` (X11)
-- Para compilar la GUI con el driver OpenGL de Fyne en Linux: `libgl1-mesa-dev`, `libxkbcommon-dev`, `libx11-dev`, `libxrandr-dev`, `libxi-dev`, `libxcursor-dev`, `libxinerama-dev`, `libxxf86vm-dev`, `libwayland-dev`. Si faltan, el `Makefile` usa automáticamente el tag `ci` (renderer de software de Fyne), que permite compilar y ejecutar la interfaz sin esas cabeceras.
+- Para compilar la GUI con el driver OpenGL de Fyne en Linux: `libgl1-mesa-dev`, `libxkbcommon-dev`, `libx11-dev`, `libxrandr-dev`, `libxi-dev`, `libxcursor-dev`, `libxinerama-dev`, `libxxf86vm-dev`, `libwayland-dev`. **No compiles con `-tags=ci` para ejecutar la interfaz**: el tag `ci` usa el driver de pruebas/headless de Fyne y el proceso termina sin abrir ventana. `make test`/`make vet` sí lo usan automáticamente cuando faltan cabeceras, porque los tests no necesitan una ventana real.
 - Opcional: herramientas GNU gettext (`xgettext`, `msgmerge`, `msgfmt`) para actualizar o compilar los catálogos de traducción.
 
 ## Compilación e instalación
@@ -138,7 +138,7 @@ locale/
 Los textos del código fuente están en inglés y se marcan con `i18n.T("...")` / `i18n.N("...", "...", n)`, que envuelven `gotext` (implementación Go de gettext). Los catálogos viven en `locale/<lang>/LC_MESSAGES/sayflow.po` y se cargan directamente desde `.po` (no hace falta compilar `.mo` para ejecutar la app).
 
 - **Idioma activo**: si `ui_lang` está configurado, se usa ese; si no, se sigue el orden de gettext `LANGUAGE` → `LC_ALL` → `LC_MESSAGES` → `LANG` (por ejemplo `es_CO.UTF-8` usa el catálogo `es`, y si no hay coincidencia se muestran los msgids en inglés).
-- **Cambio en caliente**: elegir otro idioma en *Idioma de la interfaz* guarda `ui_lang`, reconfigura gettext y reconstruye la ventana sin reiniciar.
+- **Cambio en caliente**: elegir otro idioma en *Idioma de la interfaz* guarda `ui_lang`, reconfigura gettext y reconstruye la ventana sin reiniciar. También se sincroniza `LANGUAGE` y se completan los bundles internos de Fyne (p. ej. el marcador «(Select one)» de `widget.Select`, ausente en los catálogos base de Fyne v2.8.5) para evitar avisos de traducción en consola.
 - **Directorio de catálogos**: se busca en `SAYFLOW_LOCALES` (override), junto al binario (`locale/`), en el directorio actual, `~/.local/share/locale`, `/usr/local/share/locale` y `/usr/share/locale`.
 - **Añadir un idioma**: `mkdir -p locale/it/LC_MESSAGES && msginit -i locale/sayflow.pot -o locale/it/LC_MESSAGES/sayflow.po -l it`, traducir los `msgstr` y ejecutar `make i18n-compile` para validar. Para regenerar la plantilla tras modificar cadenas: `make i18n-update`.
 

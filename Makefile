@@ -6,17 +6,20 @@ BINARY  ?= sayflow
 PREFIX  ?= $(HOME)/.local
 TEST_FLAGS ?=
 
-# Fyne's default Linux driver needs OpenGL/X11/Wayland development headers.
-# Detect them and fall back to Fyne's software renderer tag ("ci") when absent.
+# Fyne's GUI driver needs OpenGL/X11/Wayland development headers.
+# Tests/vet can run headless with -tags=ci (Fyne software/test driver), but the
+# real desktop window requires a normal build (no -tags=ci).
 FYNE_HEADERS := gl x11 xrandr xxf86vm xi xcursor xinerama xkbcommon wayland-client wayland-cursor wayland-egl
 FYNE_HEADERS_OK := $(shell pkg-config --exists $(FYNE_HEADERS) 2>/dev/null && echo yes)
-ifeq ($(strip $(FYNE_HEADERS_OK)),yes)
-FYNE_TAGS ?=
-else
-FYNE_TAGS ?= ci
-endif
 
-GO_TAGS_FLAG := $(if $(strip $(FYNE_TAGS)),-tags=$(FYNE_TAGS),)
+# Tags for headless targets (test/vet). Auto-falls back to "ci" when dev headers
+# are missing so unit tests still run on minimal systems.
+ifeq ($(strip $(FYNE_HEADERS_OK)),yes)
+CI_TAGS ?=
+else
+CI_TAGS ?= ci
+endif
+CI_TAGS_FLAG := $(if $(strip $(CI_TAGS)),-tags=$(CI_TAGS),)
 
 I18N_DOMAIN := sayflow
 LOCALE_DIR  := locale
@@ -26,9 +29,9 @@ I18N_SOURCES := main.go ui.go internal/engine/engine.go
 
 all: build
 
-## Compila el binario ./sayflow
+## Compila el binario ./sayflow (GUI real; requiere cabeceras de Fyne/OpenGL)
 build:
-	$(GO) build $(GO_TAGS_FLAG) -o $(BINARY) .
+	$(GO) build -o $(BINARY) .
 
 ## Compila y abre la interfaz gráfica
 run: build
@@ -43,17 +46,17 @@ install: build
 	install -d $(PREFIX)/bin
 	install -m 0755 $(BINARY) $(PREFIX)/bin/$(BINARY)
 
-## Ejecuta los tests unitarios
+## Ejecuta los tests unitarios (usa -tags=ci automáticamente si faltan headers)
 test:
-	$(GO) test $(GO_TAGS_FLAG) $(TEST_FLAGS) ./...
+	$(GO) test $(CI_TAGS_FLAG) $(TEST_FLAGS) ./...
 
 ## Ejecuta los tests con detector de carreras
 test-race:
-	$(GO) test -race $(GO_TAGS_FLAG) $(TEST_FLAGS) ./...
+	$(GO) test -race $(CI_TAGS_FLAG) $(TEST_FLAGS) ./...
 
 ## Analiza el código con go vet
 vet:
-	$(GO) vet $(GO_TAGS_FLAG) ./...
+	$(GO) vet $(CI_TAGS_FLAG) ./...
 
 ## Formatea el código fuente
 fmt:

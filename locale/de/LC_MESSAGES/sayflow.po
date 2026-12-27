@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: sayflow 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 17:58-0500\n"
+"POT-Creation-Date: 2026-12-27 18:31-0500\n"
 "PO-Revision-Date: 2026-12-27 18:00-0500\n"
 "Last-Translator: sayflow <sayflow@localhost>\n"
 "Language-Team: German\n"
@@ -16,196 +16,200 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui.go:61 ui.go:119
+#: ui.go:87 ui.go:135
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: ui.go:62 ui.go:350
+#: ui.go:88 ui.go:492
 msgid "Download voices"
 msgstr "Stimmen herunterladen"
 
-#: ui.go:80 ui.go:86
+#: ui.go:106 ui.go:112
 #, c-format
 msgid "%d µs (%.2f s)"
 msgstr "%d µs (%.2f s)"
 
-#: ui.go:104
+#: ui.go:123
 msgid "Reading speed (--length_scale)"
 msgstr "Lesegeschwindigkeit (--length_scale)"
 
-#: ui.go:106
+#: ui.go:125
 msgid "Audio buffer (-B, microseconds)"
 msgstr "Audio-Puffer (-B, Mikrosekunden)"
 
-#: ui.go:108
-msgid "Default language:"
-msgstr "Standardsprache:"
-
-#: ui.go:109
+#: ui.go:127
 msgid "Interface language:"
 msgstr "Oberflächensprache:"
 
-#: ui.go:112 ui.go:266
+#: ui.go:130 ui.go:429
 msgid "Add language"
 msgstr "Sprache hinzufügen"
 
-#: ui.go:113
+#: ui.go:131
 msgid "Save"
 msgstr "Speichern"
 
-#: ui.go:115
-msgid "Test voice"
-msgstr "Stimme testen"
-
-#: ui.go:121
+#: ui.go:137
 msgid "Configured languages"
 msgstr "Konfigurierte Sprachen"
 
-#: ui.go:130
+#: ui.go:146
 msgid "(Auto)"
 msgstr "(Automatisch)"
 
-#: ui.go:164
+#: ui.go:180
 msgid "No languages configured. Add one or download a voice."
 msgstr ""
 "Keine Sprachen konfiguriert. Fügen Sie eine hinzu oder laden Sie eine Stimme "
 "herunter."
 
-#: ui.go:172
+#: ui.go:204
+#, c-format
+msgid "Default language: %s"
+msgstr "Standardsprache: %s"
+
+#: ui.go:235
+#, c-format
+msgid "Voice selected for %s: %s"
+msgstr "Stimme für %s ausgewählt: %s"
+
+#: ui.go:237
+msgid "Select a voice"
+msgstr "Stimme auswählen"
+
+#: ui.go:243 ui.go:563
+msgid "Test voice"
+msgstr "Stimme testen"
+
+#: ui.go:244
 msgid "Remove"
 msgstr "Entfernen"
 
-#: ui.go:212
-#, c-format
-msgid "Settings saved to %s"
-msgstr "Einstellungen gespeichert in %s"
+#: ui.go:258
+msgid "Voice:"
+msgstr "Stimme:"
 
-#: ui.go:236 ui.go:274
-msgid "No file selected"
-msgstr "Keine Datei ausgewählt"
-
-#: ui.go:238
-msgid "Choose .onnx model"
-msgstr ".onnx-Modell auswählen"
-
-#: ui.go:251
-msgid "Select Piper model (.onnx)"
-msgstr "Piper-Modell auswählen (.onnx)"
-
-#: ui.go:260
-msgid "Language code (ISO 639-1)"
-msgstr "Sprachcode (ISO 639-1)"
-
-#: ui.go:262
-msgid "Model file (.onnx)"
-msgstr "Modelldatei (.onnx)"
-
-#: ui.go:267
-msgid "Add"
-msgstr "Hinzufügen"
-
-#: ui.go:271
-msgid "Language required"
-msgstr "Sprache erforderlich"
-
-#: ui.go:271
-msgid "Select a language code."
-msgstr "Wählen Sie einen Sprachcode."
-
-#: ui.go:275
-msgid "Model required"
-msgstr "Modell erforderlich"
-
-#: ui.go:275
-msgid "Select a .onnx file."
-msgstr "Wählen Sie eine .onnx-Datei."
-
-#: ui.go:289
-#, c-format
-msgid "Language added: %s"
-msgstr "Sprache hinzugefügt: %s"
-
-#: ui.go:292
-msgid "Cancel"
-msgstr "Abbrechen"
-
-#: ui.go:300
+#: ui.go:350
 msgid "No voice"
 msgstr "Keine Stimme"
 
-#: ui.go:300
+#: ui.go:350
 msgid "Configure or download a voice before testing."
 msgstr "Konfigurieren oder laden Sie vor dem Test eine Stimme herunter."
 
-#: ui.go:305
+#: ui.go:355 ui.go:645
 #, c-format
 msgid "Testing voice (%s)…"
 msgstr "Stimme wird getestet (%s)…"
 
-#: ui.go:311
+#: ui.go:361 ui.go:651
 #, c-format
 msgid "Test failed: %s"
 msgstr "Test fehlgeschlagen: %s"
 
-#: ui.go:314
+#: ui.go:364 ui.go:654
 msgid "Voice test finished"
 msgstr "Stimmtest abgeschlossen"
 
-#: ui.go:342
+#: ui.go:375
+#, c-format
+msgid "Settings saved to %s"
+msgstr "Einstellungen gespeichert in %s"
+
+#: ui.go:399 ui.go:437
+msgid "No file selected"
+msgstr "Keine Datei ausgewählt"
+
+#: ui.go:401
+msgid "Choose .onnx model"
+msgstr ".onnx-Modell auswählen"
+
+#: ui.go:414
+msgid "Select Piper model (.onnx)"
+msgstr "Piper-Modell auswählen (.onnx)"
+
+#: ui.go:423
+msgid "Language code (ISO 639-1)"
+msgstr "Sprachcode (ISO 639-1)"
+
+#: ui.go:425
+msgid "Model file (.onnx)"
+msgstr "Modelldatei (.onnx)"
+
+#: ui.go:430
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: ui.go:434
+msgid "Language required"
+msgstr "Sprache erforderlich"
+
+#: ui.go:434
+msgid "Select a language code."
+msgstr "Wählen Sie einen Sprachcode."
+
+#: ui.go:438
+msgid "Model required"
+msgstr "Modell erforderlich"
+
+#: ui.go:438
+msgid "Select a .onnx file."
+msgstr "Wählen Sie eine .onnx-Datei."
+
+#: ui.go:454
+#, c-format
+msgid "Language added: %s"
+msgstr "Sprache hinzugefügt: %s"
+
+#: ui.go:457
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: ui.go:484
 msgid "Loading Hugging Face catalog…"
 msgstr "Hugging-Face-Katalog wird geladen…"
 
-#: ui.go:351
+#: ui.go:493
 msgid "Language family:"
 msgstr "Sprachfamilie:"
 
-#: ui.go:358 ui.go:399
+#: ui.go:500 ui.go:541
 #, c-format
 msgid "%d voice available"
 msgid_plural "%d voices available"
 msgstr[0] "%d Stimme verfügbar"
 msgstr[1] "%d Stimmen verfügbar"
 
-#: ui.go:370 ui.go:380
+#: ui.go:512 ui.go:522
 msgid "Failed to load catalog"
 msgstr "Katalog konnte nicht geladen werden"
 
-#: ui.go:408
+#: ui.go:550
 msgid "No voices available for this family."
 msgstr "Für diese Sprachfamilie sind keine Stimmen verfügbar."
 
-#: ui.go:416
+#: ui.go:565
 msgid "Download"
 msgstr "Herunterladen"
 
-#: ui.go:432
+#: ui.go:573
+msgid "Installed"
+msgstr "Installiert"
+
+#: ui.go:588
 #, c-format
 msgid "Downloading %s…"
 msgstr "%s wird heruntergeladen…"
 
-#: ui.go:440
+#: ui.go:596
 #, c-format
 msgid "Failed to download %s"
 msgstr "%s konnte nicht heruntergeladen werden"
 
-#: ui.go:461
+#: ui.go:618
 #, c-format
 msgid "Voice installed: %s"
 msgstr "Stimme installiert: %s"
-
-#: ui.go:462
-msgid ""
-"Registered language %q with:\n"
-"%s\n"
-"(%d Hz)"
-msgstr ""
-"Sprache %q registriert mit:\n"
-"%s\n"
-"(%d Hz)"
-
-#: ui.go:463
-msgid "Download complete"
-msgstr "Download abgeschlossen"
 
 #: internal/engine/engine.go:101
 msgid "sayflow: reading stopped"
@@ -232,3 +236,18 @@ msgstr ""
 #: internal/engine/engine.go:270
 msgid "no voice configured for language %q"
 msgstr "keine Stimme für die Sprache %q konfiguriert"
+
+#~ msgid "Default language:"
+#~ msgstr "Standardsprache:"
+
+#~ msgid ""
+#~ "Registered language %q with:\n"
+#~ "%s\n"
+#~ "(%d Hz)"
+#~ msgstr ""
+#~ "Sprache %q registriert mit:\n"
+#~ "%s\n"
+#~ "(%d Hz)"
+
+#~ msgid "Download complete"
+#~ msgstr "Download abgeschlossen"

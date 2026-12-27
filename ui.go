@@ -4,6 +4,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -13,6 +14,7 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
+	fynelang "fyne.io/fyne/v2/lang"
 	"fyne.io/fyne/v2/storage"
 	"fyne.io/fyne/v2/widget"
 
@@ -32,7 +34,6 @@ type uiApp struct {
 	speedLabel   *widget.Label
 	bufferSlider *widget.Slider
 	bufferLabel  *widget.Label
-	defaultLang  *widget.Select
 	uiLangSelect *widget.Select
 	langChoices  map[string]string // label -> language code (""/auto)
 	langBox      *fyne.Container
@@ -47,6 +48,11 @@ type uiApp struct {
 }
 
 func runUI(cfg config.Config) {
+	// Make Fyne's own widget strings follow the configured UI language too.
+	if cfg.UILang != "" {
+		_ = os.Setenv("LANGUAGE", cfg.UILang)
+	}
+	registerFyneTranslations()
 	a := app.NewWithID("sayflow")
 	w := a.NewWindow("sayflow")
 	u := &uiApp{fyneApp: a, window: w, cfg: cfg}
@@ -54,6 +60,26 @@ func runUI(cfg config.Config) {
 	w.Resize(fyne.NewSize(860, 640))
 	w.CenterOnScreen()
 	w.ShowAndRun()
+}
+
+// registerFyneTranslations adds the "(Select one)" placeholder used by
+// widget.Select, which is missing from Fyne's built-in non-English bundles.
+func registerFyneTranslations() {
+	selectOne := map[string]string{
+		"en":    "(Select one)",
+		"es":    "(Seleccionar uno)",
+		"fr":    "(Sélectionner un élément)",
+		"pt":    "(Selecionar um item)",
+		"pt_BR": "(Selecionar um item)",
+		"de":    "(Bitte auswählen)",
+	}
+	for code, text := range selectOne {
+		data, err := json.Marshal(map[string]string{"(Select one)": text})
+		if err != nil {
+			continue
+		}
+		_ = fynelang.AddTranslations(fyne.NewStaticResource(code+".json", data))
+	}
 }
 
 func (u *uiApp) buildContent() fyne.CanvasObject {
@@ -86,13 +112,6 @@ func (u *uiApp) configTab() fyne.CanvasObject {
 		u.bufferLabel.SetText(i18n.T("%d µs (%.2f s)", u.cfg.BufferUS, float64(u.cfg.BufferUS)/1e6))
 	}
 
-	u.defaultLang = widget.NewSelect(nil, func(code string) {
-		if code != "" {
-			u.cfg.DefaultLang = code
-		}
-	})
-	u.refreshDefaultLang()
-
 	u.uiLangSelect = u.buildUILangSelect()
 
 	u.langBox = container.NewVBox()
@@ -105,15 +124,12 @@ func (u *uiApp) configTab() fyne.CanvasObject {
 		container.NewBorder(nil, nil, nil, u.speedLabel, u.speedSlider),
 		widget.NewLabel(i18n.T("Audio buffer (-B, microseconds)")),
 		container.NewBorder(nil, nil, nil, u.bufferLabel, u.bufferSlider),
-		container.NewHBox(widget.NewLabel(i18n.T("Default language:")), u.defaultLang),
 		container.NewHBox(widget.NewLabel(i18n.T("Interface language:")), u.uiLangSelect),
 	)
 
 	addBtn := widget.NewButton(i18n.T("Add language"), u.showAddLanguage)
 	saveBtn := widget.NewButton(i18n.T("Save"), u.saveConfig)
-	var testBtn *widget.Button
-	testBtn = widget.NewButton(i18n.T("Test voice"), func() { u.testVoice(testBtn) })
-	actions := container.NewHBox(addBtn, saveBtn, testBtn)
+	actions := container.NewHBox(addBtn, saveBtn)
 
 	header := container.NewVBox(
 		widget.NewLabelWithStyle(i18n.T("Settings"), fyne.TextAlignLeading, fyne.TextStyle{Bold: true}),
@@ -165,43 +181,190 @@ func (u *uiApp) refreshLanguages() {
 		u.langBox.Refresh()
 		return
 	}
+	// Ensure default language points to a configured language.
+	if _, ok := u.cfg.Languages[u.cfg.DefaultLang]; !ok {
+		u.cfg.DefaultLang = codes[0]
+	}
+
 	for _, code := range codes {
 		code := code
 		voice := u.cfg.Languages[code]
-		info := fmt.Sprintf("%s  ·  %s  (%d Hz)\n%s", code, filepath.Base(voice.ModelPath), voice.SampleRate, voice.ModelPath)
+
+		isDefault := code == u.cfg.DefaultLang
+		starText := "☆"
+		starImportance := widget.MediumImportance
+		if isDefault {
+			starText = "★"
+			starImportance = widget.HighImportance
+		}
+		starBtn := widget.NewButton(starText, func() {
+			u.cfg.DefaultLang = code
+			_ = config.Save(u.cfg)
+			u.refreshLanguages()
+			u.setStatus(i18n.T("Default language: %s", code))
+		})
+		starBtn.Importance = starImportance
+
+		name := fmt.Sprintf("%s  ·  %s  (%d Hz)", code, filepath.Base(voice.ModelPath), voice.SampleRate)
+		title := widget.NewLabel(name)
+		title.TextStyle = fyne.TextStyle{Bold: true}
+		pathLabel := widget.NewLabel(voice.ModelPath)
+
+		options, selected := u.voiceOptionsForLang(code, voice.ModelPath)
+		voiceSelect := widget.NewSelect(options, func(choice string) {
+			modelPath := choice
+			for _, p := range u.installedVoicePathsForLang(code) {
+				if filepath.Base(p) == choice {
+					modelPath = p
+					break
+				}
+			}
+			if modelPath == "" || modelPath == sameOrCurrentPath(voice.ModelPath, modelPath) {
+				return
+			}
+			sr, err := config.SampleRateFromModel(modelPath)
+			if err != nil {
+				sr = voice.SampleRate
+			}
+			if sr <= 0 {
+				sr = 22050
+			}
+			u.cfg.Languages[code] = config.VoiceConfig{ModelPath: modelPath, SampleRate: sr}
+			_ = config.Save(u.cfg)
+			u.refreshLanguages()
+			u.setStatus(i18n.T("Voice selected for %s: %s", code, filepath.Base(modelPath)))
+		})
+		voiceSelect.PlaceHolder = i18n.T("Select a voice")
+		if selected != "" {
+			voiceSelect.SetSelected(selected)
+		}
+
+		var testBtn *widget.Button
+		testBtn = widget.NewButton(i18n.T("Test voice"), func() { u.testInstalledVoice(code, testBtn) })
 		remove := widget.NewButton(i18n.T("Remove"), func() {
 			delete(u.cfg.Languages, code)
 			if u.cfg.DefaultLang == code {
 				remaining := u.cfg.SortedLanguages()
 				if len(remaining) > 0 {
 					u.cfg.DefaultLang = remaining[0]
+				} else {
+					u.cfg.DefaultLang = ""
 				}
 			}
+			_ = config.Save(u.cfg)
 			u.refreshLanguages()
-			u.refreshDefaultLang()
 		})
-		row := container.NewBorder(nil, nil, nil, remove, widget.NewLabel(info))
+
+		controls := container.NewHBox(starBtn, widget.NewLabel(i18n.T("Voice:")), voiceSelect, testBtn, remove)
+		row := container.NewVBox(title, pathLabel, controls, widget.NewSeparator())
 		u.langBox.Add(row)
 	}
 	u.langBox.Refresh()
 }
 
-func (u *uiApp) refreshDefaultLang() {
-	codes := u.cfg.SortedLanguages()
-	u.defaultLang.SetOptions(codes)
-	if len(codes) > 0 {
-		found := false
-		for _, c := range codes {
-			if c == u.cfg.DefaultLang {
-				found = true
-				break
+func sameOrCurrentPath(current, selected string) string {
+	if samePath(current, selected) {
+		return selected
+	}
+	return ""
+}
+
+func (u *uiApp) installedVoicePathsForLang(lang string) []string {
+	seen := map[string]bool{}
+	var paths []string
+	add := func(p string) {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			return
+		}
+		if abs, err := filepath.Abs(p); err == nil {
+			p = abs
+		}
+		if seen[p] {
+			return
+		}
+		if st, err := os.Stat(p); err != nil || st.IsDir() {
+			return
+		}
+		seen[p] = true
+		paths = append(paths, p)
+	}
+
+	// Currently configured voice first.
+	if v, ok := u.cfg.Languages[lang]; ok {
+		add(v.ModelPath)
+	}
+
+	// Scan voices_dir for models matching this language family.
+	prefix := strings.ToLower(lang) + "_"
+	entries, err := os.ReadDir(u.cfg.VoicesDir)
+	if err == nil {
+		for _, e := range entries {
+			name := e.Name()
+			if e.IsDir() || !strings.HasSuffix(name, ".onnx") {
+				continue
+			}
+			lower := strings.ToLower(name)
+			if strings.HasPrefix(lower, prefix) || detector.NormalizeCode(name) == detector.NormalizeCode(lang) {
+				add(filepath.Join(u.cfg.VoicesDir, name))
 			}
 		}
-		if !found {
-			u.cfg.DefaultLang = codes[0]
+	}
+	return paths
+}
+
+func (u *uiApp) voiceOptionsForLang(lang, selectedPath string) ([]string, string) {
+	paths := u.installedVoicePathsForLang(lang)
+	options := make([]string, 0, len(paths))
+	selected := ""
+	for _, p := range paths {
+		base := filepath.Base(p)
+		options = append(options, base)
+		if samePath(p, selectedPath) {
+			selected = base
 		}
 	}
-	u.defaultLang.SetSelected(u.cfg.DefaultLang)
+	if selected == "" && selectedPath != "" {
+		base := filepath.Base(selectedPath)
+		options = append([]string{base}, options...)
+		selected = base
+	}
+	return options, selected
+}
+
+func samePath(a, b string) bool {
+	if a == b {
+		return true
+	}
+	aa, errA := filepath.Abs(a)
+	bb, errB := filepath.Abs(b)
+	if errA == nil && errB == nil {
+		return aa == bb
+	}
+	return filepath.Base(a) == filepath.Base(b)
+}
+
+func (u *uiApp) testInstalledVoice(lang string, btn *widget.Button) {
+	voice, ok := u.cfg.Languages[lang]
+	if !ok || strings.TrimSpace(voice.ModelPath) == "" {
+		dialog.NewInformation(i18n.T("No voice"), i18n.T("Configure or download a voice before testing."), u.window).Show()
+		return
+	}
+	phrase := testPhrase(lang)
+	btn.Disable()
+	u.setStatus(i18n.T("Testing voice (%s)…", lang))
+	go func() {
+		err := engine.SpeakText(u.cfg, phrase, lang)
+		fyne.Do(func() {
+			btn.Enable()
+			if err != nil {
+				u.setStatus(i18n.T("Test failed: %s", err))
+				dialog.NewError(err, u.window).Show()
+			} else {
+				u.setStatus(i18n.T("Voice test finished"))
+			}
+		})
+	}()
 }
 
 func (u *uiApp) saveConfig() {
@@ -284,37 +447,16 @@ func (u *uiApp) showAddLanguage() {
 			sr = 22050
 		}
 		u.cfg.Languages[code] = config.VoiceConfig{ModelPath: modelPath, SampleRate: sr}
+		if u.cfg.DefaultLang == "" {
+			u.cfg.DefaultLang = code
+		}
 		u.refreshLanguages()
-		u.refreshDefaultLang()
 		u.setStatus(i18n.T("Language added: %s", code))
 		d.Hide()
 	})
 	cancel := widget.NewButton(i18n.T("Cancel"), d.Hide)
 	d.SetButtons([]fyne.CanvasObject{cancel, add})
 	d.Show()
-}
-
-func (u *uiApp) testVoice(btn *widget.Button) {
-	lang := u.cfg.DefaultLang
-	if _, ok := u.cfg.Languages[lang]; !ok {
-		dialog.NewInformation(i18n.T("No voice"), i18n.T("Configure or download a voice before testing."), u.window).Show()
-		return
-	}
-	phrase := testPhrase(lang)
-	btn.Disable()
-	u.setStatus(i18n.T("Testing voice (%s)…", lang))
-	go func() {
-		err := engine.SpeakText(u.cfg, phrase, lang)
-		fyne.Do(func() {
-			btn.Enable()
-			if err != nil {
-				u.setStatus(i18n.T("Test failed: %s", err))
-				dialog.NewError(err, u.window).Show()
-			} else {
-				u.setStatus(i18n.T("Voice test finished"))
-			}
-		})
-	}()
 }
 
 func testPhrase(lang string) string {
@@ -412,13 +554,27 @@ func (u *uiApp) refreshVoices() {
 	for _, v := range voices {
 		v := v
 		bar := widget.NewProgressBar()
-		var btn *widget.Button
-		btn = widget.NewButton(i18n.T("Download"), func() { u.downloadVoice(v, bar, btn) })
+		modelPath := filepath.Join(u.cfg.VoicesDir, filepath.Base(v.OnnxRelPath))
+		installed := fileExists(modelPath) && fileExists(config.ModelConfigPath(modelPath))
+
+		var actionBtn *widget.Button
+		if installed {
+			bar.SetValue(1)
+			actionBtn = widget.NewButton(i18n.T("Test voice"), func() { u.testCatalogVoice(v, actionBtn) })
+		} else {
+			actionBtn = widget.NewButton(i18n.T("Download"), nil)
+			actionBtn.OnTapped = func() { u.downloadVoice(v, bar, actionBtn) }
+		}
+
 		sizeMB := float64(v.SizeBytes) / (1024 * 1024)
 		title := fmt.Sprintf("%s  ·  %s  ·  %s  (%.1f MB)", v.Key, v.LangName, v.Quality, sizeMB)
+		status := ""
+		if installed {
+			status = "  [" + i18n.T("Installed") + "]"
+		}
 		row := container.NewVBox(
-			widget.NewLabel(title),
-			container.NewBorder(nil, nil, nil, btn, bar),
+			widget.NewLabel(title+status),
+			container.NewBorder(nil, nil, nil, actionBtn, bar),
 			widget.NewSeparator(),
 		)
 		u.voicesBox.Add(row)
@@ -435,8 +591,8 @@ func (u *uiApp) downloadVoice(v models.Voice, bar *widget.ProgressBar, btn *widg
 			fyne.Do(func() { bar.SetValue(pct / 100) })
 		})
 		fyne.Do(func() {
-			btn.Enable()
 			if err != nil {
+				btn.Enable()
 				u.voicesStatus.SetText(i18n.T("Failed to download %s", v.Key))
 				dialog.NewError(err, u.window).Show()
 				return
@@ -448,19 +604,60 @@ func (u *uiApp) downloadVoice(v models.Voice, bar *widget.ProgressBar, btn *widg
 			if u.cfg.Languages == nil {
 				u.cfg.Languages = make(map[string]config.VoiceConfig)
 			}
+			// Register as active voice for the language (user can switch later).
 			u.cfg.Languages[lang] = config.VoiceConfig{ModelPath: modelPath, SampleRate: sr}
 			if u.cfg.DefaultLang == "" {
 				u.cfg.DefaultLang = lang
 			}
 			if err := config.Save(u.cfg); err != nil {
+				btn.Enable()
 				dialog.NewError(err, u.window).Show()
 				return
 			}
 			u.refreshLanguages()
-			u.refreshDefaultLang()
 			u.voicesStatus.SetText(i18n.T("Voice installed: %s", v.Key))
-			msg := i18n.T("Registered language %q with:\n%s\n(%d Hz)", lang, modelPath, sr)
-			dialog.NewInformation(i18n.T("Download complete"), msg, u.window).Show()
+			u.refreshVoices() // replaces Download with Test voice
 		})
 	}()
+}
+
+func (u *uiApp) testCatalogVoice(v models.Voice, btn *widget.Button) {
+	modelPath := filepath.Join(u.cfg.VoicesDir, filepath.Base(v.OnnxRelPath))
+	sr, err := config.SampleRateFromModel(modelPath)
+	if err != nil || sr <= 0 {
+		sr = 22050
+	}
+	lang := strings.ToLower(v.Family)
+	if lang == "" {
+		lang = detector.NormalizeCode(v.LangCode)
+	}
+	// Test this specific voice without changing the user's active selection.
+	cfg := u.cfg
+	cfg.Languages = map[string]config.VoiceConfig{}
+	for k, val := range u.cfg.Languages {
+		cfg.Languages[k] = val
+	}
+	cfg.Languages[lang] = config.VoiceConfig{ModelPath: modelPath, SampleRate: sr}
+	cfg.DefaultLang = lang
+
+	phrase := testPhrase(lang)
+	btn.Disable()
+	u.setStatus(i18n.T("Testing voice (%s)…", v.Key))
+	go func() {
+		err := engine.SpeakText(cfg, phrase, lang)
+		fyne.Do(func() {
+			btn.Enable()
+			if err != nil {
+				u.setStatus(i18n.T("Test failed: %s", err))
+				dialog.NewError(err, u.window).Show()
+			} else {
+				u.setStatus(i18n.T("Voice test finished"))
+			}
+		})
+	}()
+}
+
+func fileExists(path string) bool {
+	st, err := os.Stat(path)
+	return err == nil && !st.IsDir()
 }

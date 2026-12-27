@@ -6,7 +6,19 @@ package main
 import (
 	"strings"
 	"testing"
+
+	fynelang "fyne.io/fyne/v2/lang"
 )
+
+func TestRegisterFyneTranslations(t *testing.T) {
+	t.Setenv("LANGUAGE", "")
+	t.Setenv("LC_ALL", "")
+	t.Setenv("LANG", "es_CO.UTF-8")
+	registerFyneTranslations()
+	if got := fynelang.Localize("(Select one)"); got != "(Seleccionar uno)" {
+		t.Fatalf("Fyne placeholder translation = %q, want %q", got, "(Seleccionar uno)")
+	}
+}
 
 func TestTestPhrase(t *testing.T) {
 	cases := map[string]string{

@@ -83,9 +83,9 @@ func TestLocaleFallbackAndFormatting(t *testing.T) {
 	if got := T("Language added: %s", "es"); got != "Idioma agregado: es" {
 		t.Fatalf("formatted translation = %q", got)
 	}
-	if got := T("Registered language %q with:\n%s\n(%d Hz)", "es", "/tmp/es.onnx", 22050); got !=
-		"Se registró el idioma \"es\" con:\n/tmp/es.onnx\n(22050 Hz)" {
-		t.Fatalf("multiline translation = %q", got)
+	if got := T("Voice selected for %s: %s", "es", "es_ES-test-medium.onnx"); got !=
+		"Voz seleccionada para es: es_ES-test-medium.onnx" {
+		t.Fatalf("formatted translation = %q", got)
 	}
 	Init("xx_YY") // unknown locale -> English msgids as fallback
 	if got := T("Settings"); got != "Settings" {

@@ -1,0 +1,33 @@
+# Binarios y artefactos de compilación
+/sayflow
+*.exe
+*.test
+*.out
+*.prof
+*.cover
+coverage.txt
+
+# Catálogos gettext compilados (generados por `make i18n-compile`; se versionan .po y .pot)
+locale/*/LC_MESSAGES/*.mo
+
+# Salidas temporales de Piper / descargas / sesiones
+*.part
+*.wav
+*.log
+session.log
+
+# Entorno local de Go
+/vendor/
+go.work
+go.work.sum
+.env
+.env.local
+
+# Editores y sistema operativo
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

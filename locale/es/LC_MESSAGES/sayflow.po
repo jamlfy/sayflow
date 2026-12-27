@@ -1,0 +1,230 @@
+# sayflow translation.
+# Copyright 2026 sayflow contributors
+# This file is distributed under the same license as the sayflow package (Apache-2.0).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: sayflow 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 17:58-0500\n"
+"PO-Revision-Date: 2026-12-27 18:00-0500\n"
+"Last-Translator: sayflow <sayflow@localhost>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ui.go:61 ui.go:119
+msgid "Settings"
+msgstr "Configuración"
+
+#: ui.go:62 ui.go:350
+msgid "Download voices"
+msgstr "Descargar voces"
+
+#: ui.go:80 ui.go:86
+#, c-format
+msgid "%d µs (%.2f s)"
+msgstr "%d µs (%.2f s)"
+
+#: ui.go:104
+msgid "Reading speed (--length_scale)"
+msgstr "Velocidad de lectura (--length_scale)"
+
+#: ui.go:106
+msgid "Audio buffer (-B, microseconds)"
+msgstr "Buffer de audio (-B, microsegundos)"
+
+#: ui.go:108
+msgid "Default language:"
+msgstr "Idioma por defecto:"
+
+#: ui.go:109
+msgid "Interface language:"
+msgstr "Idioma de la interfaz:"
+
+#: ui.go:112 ui.go:266
+msgid "Add language"
+msgstr "Agregar idioma"
+
+#: ui.go:113
+msgid "Save"
+msgstr "Guardar"
+
+#: ui.go:115
+msgid "Test voice"
+msgstr "Probar voz"
+
+#: ui.go:121
+msgid "Configured languages"
+msgstr "Idiomas configurados"
+
+#: ui.go:130
+msgid "(Auto)"
+msgstr "(Automático)"
+
+#: ui.go:164
+msgid "No languages configured. Add one or download a voice."
+msgstr "No hay idiomas configurados. Agrega uno o descarga una voz."
+
+#: ui.go:172
+msgid "Remove"
+msgstr "Eliminar"
+
+#: ui.go:212
+#, c-format
+msgid "Settings saved to %s"
+msgstr "Configuración guardada en %s"
+
+#: ui.go:236 ui.go:274
+msgid "No file selected"
+msgstr "Ningún archivo seleccionado"
+
+#: ui.go:238
+msgid "Choose .onnx model"
+msgstr "Elegir modelo .onnx"
+
+#: ui.go:251
+msgid "Select Piper model (.onnx)"
+msgstr "Seleccionar modelo Piper (.onnx)"
+
+#: ui.go:260
+msgid "Language code (ISO 639-1)"
+msgstr "Código de idioma (ISO 639-1)"
+
+#: ui.go:262
+msgid "Model file (.onnx)"
+msgstr "Archivo del modelo .onnx"
+
+#: ui.go:267
+msgid "Add"
+msgstr "Agregar"
+
+#: ui.go:271
+msgid "Language required"
+msgstr "Idioma requerido"
+
+#: ui.go:271
+msgid "Select a language code."
+msgstr "Selecciona un código de idioma."
+
+#: ui.go:275
+msgid "Model required"
+msgstr "Modelo requerido"
+
+#: ui.go:275
+msgid "Select a .onnx file."
+msgstr "Selecciona un archivo .onnx."
+
+#: ui.go:289
+#, c-format
+msgid "Language added: %s"
+msgstr "Idioma agregado: %s"
+
+#: ui.go:292
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: ui.go:300
+msgid "No voice"
+msgstr "Sin voz"
+
+#: ui.go:300
+msgid "Configure or download a voice before testing."
+msgstr "Configura o descarga una voz antes de probar."
+
+#: ui.go:305
+#, c-format
+msgid "Testing voice (%s)…"
+msgstr "Probando voz (%s)…"
+
+#: ui.go:311
+#, c-format
+msgid "Test failed: %s"
+msgstr "Error en la prueba: %s"
+
+#: ui.go:314
+msgid "Voice test finished"
+msgstr "Prueba de voz finalizada"
+
+#: ui.go:342
+msgid "Loading Hugging Face catalog…"
+msgstr "Cargando catálogo de Hugging Face…"
+
+#: ui.go:351
+msgid "Language family:"
+msgstr "Familia de idioma:"
+
+#: ui.go:358 ui.go:399
+#, c-format
+msgid "%d voice available"
+msgid_plural "%d voices available"
+msgstr[0] "%d voz disponible"
+msgstr[1] "%d voces disponibles"
+
+#: ui.go:370 ui.go:380
+msgid "Failed to load catalog"
+msgstr "Error al cargar el catálogo"
+
+#: ui.go:408
+msgid "No voices available for this family."
+msgstr "No hay voces disponibles para esta familia."
+
+#: ui.go:416
+msgid "Download"
+msgstr "Descargar"
+
+#: ui.go:432
+#, c-format
+msgid "Downloading %s…"
+msgstr "Descargando %s…"
+
+#: ui.go:440
+#, c-format
+msgid "Failed to download %s"
+msgstr "Error al descargar %s"
+
+#: ui.go:461
+#, c-format
+msgid "Voice installed: %s"
+msgstr "Voz instalada: %s"
+
+#: ui.go:462
+msgid ""
+"Registered language %q with:\n"
+"%s\n"
+"(%d Hz)"
+msgstr ""
+"Se registró el idioma %q con:\n"
+"%s\n"
+"(%d Hz)"
+
+#: ui.go:463
+msgid "Download complete"
+msgstr "Descarga completada"
+
+#: internal/engine/engine.go:101
+msgid "sayflow: reading stopped"
+msgstr "sayflow: lectura detenida"
+
+#: internal/engine/engine.go:141
+msgid "sayflow: reading selection (--toggle to stop)"
+msgstr "sayflow: reproduciendo selección (--toggle para detener)"
+
+#: internal/engine/engine.go:170
+msgid "clipboard"
+msgstr "portapapeles"
+
+#: internal/engine/engine.go:174
+msgid "no speakable text found"
+msgstr "no se encontró texto legible"
+
+#: internal/engine/engine.go:192
+msgid "no voices configured: add or download a voice first"
+msgstr "no hay voces configuradas: agrega o descarga una voz primero"
+
+#: internal/engine/engine.go:270
+msgid "no voice configured for language %q"
+msgstr "no hay voz configurada para el idioma %q"

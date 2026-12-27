@@ -7,6 +7,7 @@ package engine
 
 import (
 	"bufio"
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -34,7 +35,7 @@ var PIDFile = "/tmp/sayflow.pid"
 // but produces zero PCM bytes. It acts as an exact "audio flushed" barrier.
 const sentinel = ".......... .........."
 
-const sentinelTimeout = 30 * time.Second
+const sentinelTimeout = 10 * time.Minute
 
 type piperProc struct {
 	cmd        *exec.Cmd
@@ -87,7 +88,7 @@ func Stop() {
 	active = nil
 	activeMu.Unlock()
 	if e != nil {
-		e.Close()
+		e.Abort()
 	}
 }
 
@@ -161,7 +162,7 @@ func RunHeadless(cfg config.Config) error {
 	defer signal.Stop(sigCh)
 	go func() {
 		<-sigCh
-		e.Close()
+		e.Abort()
 		os.Exit(0)
 	}()
 
@@ -223,37 +224,107 @@ func (e *Engine) speakSegment(seg detector.Segment) error {
 		return err
 	}
 
-	// Drain any stale barrier notification before sending the new block.
-	select {
-	case <-p.sentinelCh:
-	default:
-	}
-
 	lines := strings.Join(strings.Fields(strings.ReplaceAll(seg.Text, "\n", " ")), " ")
-	if _, err := io.WriteString(p.stdin, lines+"\n"+sentinel+"\n"); err != nil {
-		e.dropPiper(seg.Lang)
-		return fmt.Errorf("write to piper (%s): %w", seg.Lang, err)
-	}
-
-	// Wait until Piper has logged the sentinel, meaning all PCM of this block
-	// has already been written into the shared aplay stdin pipe.
-	timer := time.NewTimer(sentinelTimeout)
-	defer timer.Stop()
-	select {
-	case <-e.stopCh:
-		return nil
-	case _, ok := <-p.sentinelCh:
-		if !ok {
-			e.dropPiper(seg.Lang)
-			return fmt.Errorf("piper (%s) exited while speaking", seg.Lang)
+	chunks := splitForPiper(lines)
+	for _, chunk := range chunks {
+		chunk = strings.TrimSpace(chunk)
+		if chunk == "" {
+			continue
 		}
-		return nil
-	case <-timer.C:
-		// Piper build without --debug logging: fall back to restarting this voice.
-		log.Printf("sayflow: sentinel timeout for %s, restarting piper", seg.Lang)
-		e.dropPiper(seg.Lang)
+		select {
+		case <-e.stopCh:
+			return nil
+		default:
+		}
+
+		// Drain any stale barrier notification before sending the next chunk.
+		select {
+		case <-p.sentinelCh:
+		default:
+		}
+
+		if _, err := io.WriteString(p.stdin, chunk+"\n"+sentinel+"\n"); err != nil {
+			e.dropPiper(seg.Lang)
+			return fmt.Errorf("write to piper (%s): %w", seg.Lang, err)
+		}
+
+		// Wait until Piper has logged the sentinel, meaning all PCM of this
+		// chunk has already been written into the shared aplay stdin pipe.
+		timeout := 2*time.Minute + time.Duration(len(chunk)/10)*time.Second
+		timer := time.NewTimer(timeout)
+		select {
+		case <-e.stopCh:
+			timer.Stop()
+			return nil
+		case _, ok := <-p.sentinelCh:
+			timer.Stop()
+			if !ok {
+				e.dropPiper(seg.Lang)
+				return fmt.Errorf("piper (%s) exited while speaking", seg.Lang)
+			}
+		case <-timer.C:
+			e.dropPiper(seg.Lang)
+			return fmt.Errorf("piper (%s) timed out waiting for audio block", seg.Lang)
+		}
+	}
+	return nil
+}
+
+func splitForPiper(text string) []string {
+	text = strings.TrimSpace(text)
+	if text == "" {
 		return nil
 	}
+	runes := []rune(text)
+	const maxChunk = 1000
+	var parts []string
+	start := 0
+	lastBoundary := -1
+	for i := 0; i < len(runes); i++ {
+		r := runes[i]
+		if r == '.' || r == '!' || r == '?' || r == ':' || r == ';' {
+			if i+1 == len(runes) || runes[i+1] == ' ' {
+				lastBoundary = i + 1
+			}
+		}
+		size := i + 1 - start
+		if size >= maxChunk {
+			cut := lastBoundary
+			if cut <= start {
+				// No punctuation boundary found; cut at whitespace.
+				cut = -1
+				for j := i; j > start; j-- {
+					if runes[j] == ' ' {
+						cut = j
+						break
+					}
+				}
+				if cut <= start {
+					cut = i + 1
+				}
+			}
+			part := strings.TrimSpace(string(runes[start:cut]))
+			if part != "" {
+				parts = append(parts, part)
+			}
+			start = cut
+			for start < len(runes) && runes[start] == ' ' {
+				start++
+			}
+			i = start - 1
+			lastBoundary = -1
+		}
+	}
+	if start < len(runes) {
+		part := strings.TrimSpace(string(runes[start:]))
+		if part != "" {
+			parts = append(parts, part)
+		}
+	}
+	if len(parts) == 0 {
+		return []string{text}
+	}
+	return parts
 }
 
 func (e *Engine) resolveVoice(lang string) (config.VoiceConfig, error) {
@@ -288,7 +359,7 @@ func (e *Engine) ensureAplay(rate int) error {
 	}
 	if e.aplay != nil {
 		e.closePipers()
-		if err := e.closeAplay(); err != nil {
+		if err := e.closeAplay(true); err != nil {
 			log.Printf("sayflow: aplay shutdown: %v", err)
 		}
 	}
@@ -329,7 +400,7 @@ func (e *Engine) startAplay(rate int) error {
 	return nil
 }
 
-func (e *Engine) closeAplay() error {
+func (e *Engine) closeAplay(drain bool) error {
 	if e.aplay == nil {
 		return nil
 	}
@@ -338,11 +409,17 @@ func (e *Engine) closeAplay() error {
 		e.aplayIn = nil
 	}
 	var err error
-	select {
-	case err = <-e.aplayDone:
-	case <-time.After(2 * time.Second):
-		_ = e.aplay.Process.Kill()
+	if drain {
+		// Let aplay play all buffered audio. No short timeout: long texts can
+		// legitimately take minutes to drain.
 		err = <-e.aplayDone
+	} else {
+		select {
+		case err = <-e.aplayDone:
+		case <-time.After(500 * time.Millisecond):
+			_ = e.aplay.Process.Kill()
+			err = <-e.aplayDone
+		}
 	}
 	e.aplay = nil
 	e.sampleRate = 0
@@ -387,18 +464,28 @@ func (e *Engine) getPiper(lang string, voice config.VoiceConfig) (*piperProc, er
 		sampleRate: voice.SampleRate,
 	}
 	go func() {
-		scanner := bufio.NewScanner(stderr)
-		marker := "text=" + sentinel + ", phonemes=[]"
-		for scanner.Scan() {
-			if strings.Contains(scanner.Text(), marker) {
+		reader := bufio.NewReaderSize(stderr, 64*1024)
+		marker := []byte("text=" + sentinel + ", phonemes=[]")
+		for {
+			line, err := reader.ReadSlice('\n')
+			if len(line) > 0 && bytes.Contains(line, marker) {
 				select {
 				case p.sentinelCh <- struct{}{}:
 				default:
 				}
 			}
+			if err != nil {
+				if err == bufio.ErrBufferFull {
+					// Line longer than buffer (happens when piper logs the full
+					// input text); keep scanning for the marker in next chunks.
+					continue
+				}
+				break
+			}
 		}
 		close(p.sentinelCh)
-		// StderrPipe must be fully consumed before Wait.
+		// StderrPipe must be fully drained before Wait.
+		_, _ = io.Copy(io.Discard, stderr)
 		p.done <- cmd.Wait()
 	}()
 
@@ -427,15 +514,24 @@ func (e *Engine) closePipers() {
 	}
 }
 
-// Close shuts down all Piper processes, closes aplay's stdin and removes the PID file.
+// Close drains audio gracefully: waits for aplay to finish playing buffered audio.
 func (e *Engine) Close() {
+	e.shutdown(true)
+}
+
+// Abort stops playback immediately.
+func (e *Engine) Abort() {
+	e.shutdown(false)
+}
+
+func (e *Engine) shutdown(drain bool) {
 	if e.closed {
 		return
 	}
 	e.closed = true
 	e.stopOnce.Do(func() { close(e.stopCh) })
 	e.closePipers()
-	_ = e.closeAplay()
+	_ = e.closeAplay(drain)
 	if e.ownsPID {
 		RemovePIDIf(os.Getpid())
 	}

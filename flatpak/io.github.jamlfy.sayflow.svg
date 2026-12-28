@@ -1,12 +1,57 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#4A90E2"/>
-      <stop offset="100%" stop-color="#2C5AA0"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5B7CFA"/>
+      <stop offset="100%" stop-color="#3348A8"/>
     </linearGradient>
+    <clipPath id="clip">
+      <rect x="8" y="8" width="112" height="112" rx="28"/>
+    </clipPath>
   </defs>
-  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#g)"/>
-  <path d="M40 44h10l18-14v68L50 84H40z" fill="#ffffff"/>
-  <path d="M76 50c6 6 6 22 0 28" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
-  <path d="M86 40c12 12 12 36 0 48" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- Background -->
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
+
+  <g clip-path="url(#clip)">
+    <!-- Random small letters being swallowed by the speaker from behind -->
+    <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+      <!-- scattered letters (some go behind speaker) -->
+      <path d="M18 50 L21 42 L24 50 M19 47 H23" stroke-width="1.5"/> <!-- A -->
+      <path d="M30 48 C30 46, 32 45.5, 33.2 46.5 C34.5 47.5, 34.5 49.5, 34.5 51 L34.5 53 M34.5 50 C33 49, 31 49, 30.5 51 C30 52.5, 31.5 53.5, 34.5 52.5" stroke-width="1.3"/> <!-- a -->
+      <path d="M22 64 H26 C26 62.2, 24.8 61.5, 23.5 62 C22.2 62.5, 21.8 64.5, 22.5 66 C23.2 67.2, 25 67.2, 26.2 66.2" stroke-width="1.3"/> <!-- e -->
+      <path d="M34 60 V68 M34 62 C35 60.8, 37 60.8, 37.8 62 L37.8 68" stroke-width="1.3"/> <!-- n -->
+      <path d="M20 80 L20 88 M20 82 C21 80.8, 23 80.8, 23.8 82 L23.8 88" stroke-width="1.3"/> <!-- n -->
+      <path d="M28 86 L31 78 L34 86 M29.2 83 H32.8" stroke-width="1.4"/> <!-- A -->
+      <path d="M40 80 V86 M38.5 82 H41.5" stroke-width="1.4"/> <!-- t -->
+      <path d="M38 72 C36.8 73.5, 35 73, 34.8 71.5 C34.5 70, 35.8 68.8, 37.5 69 C38.8 69.2, 39.5 70.2, 39.2 71.5 C39 72.5, 38 73.2, 37 73" stroke-width="1.2"/> <!-- s -->
+      <path d="M28 70 L32 74 M32 70 L28 74" stroke-width="1.3"/> <!-- x -->
+      <!-- letters closer / going behind speaker -->
+      <path d="M42 56 H46 C46 54.2, 44.8 53.5, 43.5 54 C42.2 54.5, 41.8 56.5, 42.5 58 C43.2 59.2, 45 59.2, 46.2 58.2" stroke-width="1.2" opacity="0.7"/> <!-- e -->
+      <path d="M44 76 L47 68 L50 76 M45.2 73 H48.8" stroke-width="1.3" opacity="0.7"/> <!-- A -->
+      <path d="M46 64 C46 62, 48 61.5, 49.2 62.5 C50.5 63.5, 50.5 65.5, 50.5 67 L50.5 69 M50.5 66 C49 65, 47 65, 46.5 67 C46 68.5, 47.5 69.5, 50.5 68.5" stroke-width="1.2" opacity="0.65"/> <!-- a -->
+    </g>
+
+    <!-- Flow dots toward/back of speaker -->
+    <g fill="#FFFFFF">
+      <circle cx="40" cy="52" r="1.0" opacity="0.4"/>
+      <circle cx="46" cy="60" r="1.0" opacity="0.45"/>
+      <circle cx="42" cy="70" r="0.9" opacity="0.4"/>
+      <circle cx="50" cy="74" r="1.0" opacity="0.4"/>
+      <circle cx="48" cy="54" r="0.8" opacity="0.35"/>
+      <circle cx="52" cy="66" r="0.9" opacity="0.35"/>
+    </g>
+
+    <!-- Speaker (main focus, drawn on top so it "swallows" letters behind it) -->
+    <g fill="#FFFFFF">
+      <path d="M56 52 L72 38 H82 V90 H72 L56 76 Z"/>
+      <rect x="44" y="58" width="12" height="16" rx="2" fill="#FFFFFF" opacity="0.95"/>
+    </g>
+
+    <!-- Sound waves -->
+    <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+      <path d="M90 56 C97 63, 97 67, 90 72" stroke-width="5"/>
+      <path d="M99 47 C109 59, 109 69, 99 81" stroke-width="4.5" opacity="0.85"/>
+      <path d="M107 40 C118 56, 118 72, 107 88" stroke-width="3.8" opacity="0.6"/>
+    </g>
+  </g>
 </svg>

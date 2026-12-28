@@ -13,6 +13,7 @@ import (
 	"sayflow/internal/config"
 	"sayflow/internal/engine"
 	"sayflow/internal/i18n"
+	"sayflow/internal/ui"
 )
 
 func main() {
@@ -40,6 +41,6 @@ func main() {
 			os.Exit(1)
 		}
 	default:
-		runUI(cfg)
+		ui.Run(cfg)
 	}
 }

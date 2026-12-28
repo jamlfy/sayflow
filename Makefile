@@ -23,7 +23,7 @@ CI_TAGS_FLAG := $(if $(strip $(CI_TAGS)),-tags=$(CI_TAGS),)
 
 I18N_DOMAIN := sayflow
 LOCALE_DIR  := locale
-I18N_SOURCES := main.go ui.go internal/engine/engine.go
+I18N_SOURCES := cmd/sayflow/main.go internal/ui/ui.go internal/engine/engine.go
 
 .PHONY: all build run toggle install test test-race vet fmt deps clean i18n-extract i18n-update i18n-compile
 
@@ -31,7 +31,7 @@ all: build
 
 ## Compila el binario ./sayflow (GUI real; requiere cabeceras de Fyne/OpenGL)
 build:
-	$(GO) build -o $(BINARY) .
+	$(GO) build -o $(BINARY) ./cmd/sayflow
 
 ## Compila y abre la interfaz gráfica
 run: build

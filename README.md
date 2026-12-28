@@ -1,86 +1,102 @@
 # sayflow
 
-Lector de texto a voz (TTS) para Linux escrito en **Go puro** con interfaz gráfica **Fyne v2** (sin HTML, WebView ni Electron). Reproduce la selección de texto mediante **Piper** y **aplay**, con detección local de idioma (`whatlanggo`) y un modo headless controlado por atajo global (`sayflow --toggle`).
+![sayflow - settings](docs/screenshots/configuracion.png)
 
-## Características
+A pure Go text-to-speech (TTS) reader for Linux with a native **Fyne v2** desktop UI (no HTML, no WebView, no Electron). It reads the current text selection using **Piper** and **aplay**, with local language detection (`whatlanggo`) and a global hotkey-friendly headless mode (`sayflow --toggle`).
 
-- **Dos pestañas en Fyne**: *Configuración* (velocidad, buffer, idiomas y prueba de voz) y *Descargar voces* (catálogo oficial de Hugging Face con progreso y registro automático).
-- **Detección de idioma sin red**: restringida mediante *whitelist* a los idiomas configurados en `config.json`, con agrupación de oraciones consecutivas del mismo idioma para minimizar cambios de voz.
-- **Audio sin cortes**: un único proceso `aplay` por sesión y un pool de procesos `piper` mantenidos en memoria para cambiar de idioma en caliente sin recargar el modelo `.onnx`. `aplay` solo se reinicia si el siguiente bloque tiene un `sample_rate` distinto.
-- **Toggle limpio**: `sayflow --toggle` inicia o detiene la lectura usando `/tmp/sayflow.pid`, matando todo el grupo de procesos (lector + Piper + aplay).
-- **Portapapeles en Wayland y X11**: `wl-paste --primary` / `wl-paste` en Wayland; `xclip` / `xsel` en X11.
-- **Multi idioma con GNU gettext**: catálogos `.po` para español, inglés, francés, portugués y alemán; idioma detectado automáticamente del entorno y seleccionable en la pestaña Configuración.
+## Screenshots
 
-## Requisitos
+| Settings | Languages and voices | Download voices |
+|---|---|---|
+| ![Settings](docs/screenshots/configuracion.png) | ![Languages and voices](docs/screenshots/idiomas.png) | ![Download voices](docs/screenshots/descargar-voces.png) |
 
-- Go 1.22 o superior
-- [`piper`](https://github.com/rhasspy/piper) (`/home/jam/.local/bin/piper` por defecto, o configurable)
-- `aplay` (paquete `alsa-utils`, `/usr/bin/aplay`)
-- `wl-paste` (Wayland) y/o `xclip` / `xsel` (X11)
-- Para compilar la GUI con el driver OpenGL de Fyne en Linux: `libgl1-mesa-dev`, `libxkbcommon-dev`, `libx11-dev`, `libxrandr-dev`, `libxi-dev`, `libxcursor-dev`, `libxinerama-dev`, `libxxf86vm-dev`, `libwayland-dev`. **No compiles con `-tags=ci` para ejecutar la interfaz**: el tag `ci` usa el driver de pruebas/headless de Fyne y el proceso termina sin abrir ventana. `make test`/`make vet` sí lo usan automáticamente cuando faltan cabeceras, porque los tests no necesitan una ventana real.
-- Opcional: herramientas GNU gettext (`xgettext`, `msgmerge`, `msgfmt`) para actualizar o compilar los catálogos de traducción.
+## Features
 
-## Compilación e instalación
+- **Two Fyne tabs**: *Settings* (speed, buffer, languages, and voice testing) and *Download voices* (official Hugging Face catalog with progress and automatic registration).
+- **Offline language detection**: restricted by a whitelist to the languages configured in `config.json`, grouping consecutive same-language sentences to minimize voice switches.
+- **Gapless playback**: a single `aplay` process per reading session and a pool of in-memory `piper` processes for hot language switching without reloading `.onnx` models. `aplay` is restarted only when the next language block uses a different `sample_rate`.
+- **Clean toggle**: `sayflow --toggle` starts or stops reading using `/tmp/sayflow.pid`, killing the whole process group (reader + Piper + aplay).
+- **Wayland and X11 clipboard support**: `wl-paste --primary` / `wl-paste` on Wayland; `xclip` / `xsel` on X11.
+- **Multilingual UI with GNU gettext**: `.po` catalogs for Spanish, English, French, Portuguese, and German; language is auto-detected from the environment and can be selected in Settings.
+
+## Requirements
+
+- Go 1.22+
+- [`piper`](https://github.com/rhasspy/piper) (default: `/home/jam/.local/bin/piper`, configurable)
+- `aplay` (`alsa-utils` package, default: `/usr/bin/aplay`)
+- `wl-paste` (Wayland) and/or `xclip` / `xsel` (X11)
+- To build the GUI with Fyne's OpenGL driver on Linux: `libgl1-mesa-dev`, `libxkbcommon-dev`, `libx11-dev`, `libxrandr-dev`, `libxi-dev`, `libxcursor-dev`, `libxinerama-dev`, `libxxf86vm-dev`, `libwayland-dev`. **Do not build with `-tags=ci` to run the desktop UI**: the `ci` tag uses Fyne's headless/test driver and the process exits without opening a window. `make test`/`make vet` use it automatically when dev headers are missing because tests do not need a real window.
+- Optional: GNU gettext tools (`xgettext`, `msgmerge`, `msgfmt`) to update or compile translation catalogs.
+
+## Build and install
 
 ```bash
-make build          # genera ./sayflow (detecta automáticamente los tags de Fyne)
-make install        # copia el binario a ~/.local/bin/sayflow
-make test           # ejecuta todos los tests unitarios
+make build          # builds ./sayflow
+make install        # installs the binary to ~/.local/bin/sayflow
+make test           # runs unit tests
 make vet            # go vet
 make fmt            # gofmt -w .
-make clean          # borra el binario
-make i18n-extract   # regenera locale/sayflow.pot desde el código
-make i18n-update    # actualiza los .po con msgmerge
-make i18n-compile   # valida y compila los .po a .mo
+make clean          # removes the binary
+make i18n-extract   # regenerates locale/sayflow.pot from source
+make i18n-update    # updates .po files with msgmerge
+make i18n-compile   # validates and compiles .po files to .mo
 ```
 
-También puedes compilar directamente:
+You can also build directly:
 
 ```bash
-go build -o sayflow .          # requiere las dependencias de desarrollo de Fyne
-go build -tags ci -o sayflow . # renderer de software de Fyne
+go build -o sayflow ./cmd/sayflow
 ```
 
-Variables del Makefile: `GO` (por defecto `go`), `FYNE_TAGS` (se autodetecta; puedes forzar `make build FYNE_TAGS=ci`), `PREFIX` (para `make install`, por defecto `~/.local`), `TEST_FLAGS`.
+Makefile variables: `GO` (default `go`), `PREFIX` (default `~/.local`), `TEST_FLAGS`.
 
-## Uso
+## Usage
 
-### Interfaz gráfica
+### Desktop UI
 
 ```bash
-make run          # o ./sayflow
+make run          # or ./sayflow
 ```
 
-- **Configuración**: slider de velocidad (`--length_scale`, `0.5`–`2.0`), slider de buffer (`-B`, `100000`–`1000000` µs), idioma de la interfaz (*Automático* o idioma concreto), idioma por defecto, lista dinámica de idiomas con *Agregar idioma* (código ISO 639-1 + archivo `.onnx`), *Eliminar*, *Guardar* y *Probar voz*.
-- **Descargar voces**: selector de familia (`es`, `en`, `fr`, `pt`, `de`, …), lista de voces del catálogo oficial con *Descargar* y barra de progreso. Al terminar, la voz se guarda en `voices_dir`, se registra en `config.json` y se refresca la pestaña de Configuración.
+- **Settings**: reading speed slider (`--length_scale`, `0.5`–`2.0`), audio buffer slider (`-B`, `100000`–`1000000` µs), interface language (*Auto* or a specific language), per-language voice selector, star button to mark the default language, *Add language* (ISO 639-1 code + `.onnx` file), *Remove*, *Save*, and *Test voice*.
+- **Download voices**: language family selector (`es`, `en`, `fr`, `pt`, `de`, ...), official catalog voice list with *Download* and a progress bar. When a download finishes, the voice is saved to `voices_dir`, registered in `config.json`, and the Settings tab is refreshed. Installed voices show a *Test voice* button instead of *Download*.
 
-### Atajo global (headless)
+### Global hotkey (headless)
 
 ```bash
 ./sayflow --toggle
 ```
 
-- Si no hay lectura activa, lanza un proceso independiente que lee la selección actual, detecta idiomas y reproduce el texto.
-- Si ya hay una lectura en curso, termina limpiamente el grupo de procesos y borra `/tmp/sayflow.pid`.
+- If no reading session is active, it launches a detached process that reads the current selection, detects languages, and plays the text.
+- If a reading session is already active, it cleanly stops the process group and removes `/tmp/sayflow.pid`.
+- **The same shortcut starts and stops**: first press starts, next press stops.
 
-Ejemplo de atajo en GNOME:
+You can also stop explicitly:
+
+```bash
+./sayflow --stop
+```
+
+GNOME shortcut example:
 
 ```bash
 gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings "['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sayflow/']"
 gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sayflow/ name 'sayflow toggle'
 gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sayflow/ command '/home/jam/.local/bin/sayflow --toggle'
-gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sayflow/ binding '<Super>r'
+gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sayflow/ binding '<Primary><Shift>o'
 ```
 
-En Sway / Hyprland:
+Sway / Hyprland:
 
 ```conf
-bindsym $mod+r exec ~/.local/bin/sayflow --toggle
+bindsym Ctrl+Shift+o exec ~/.local/bin/sayflow --toggle
+# Optional: dedicated stop shortcut
+bindsym Ctrl+Shift+p exec ~/.local/bin/sayflow --stop
 ```
 
-## Configuración
+## Configuration
 
-Se guarda en `~/.config/sayflow/config.json` (escritura atómica):
+Stored in `~/.config/sayflow/config.json` (atomic write):
 
 ```json
 {
@@ -100,58 +116,64 @@ Se guarda en `~/.config/sayflow/config.json` (escritura atómica):
 }
 ```
 
-| Campo | Descripción | Valor por defecto |
+| Field | Description | Default |
 |---|---|---|
-| `speed` | `--length_scale` de Piper (menor = más rápido) | `0.85` |
-| `buffer_us` | `-B` de aplay en microsegundos | `500000` (0,5 s) |
-| `piper_bin` | Ruta al ejecutable de Piper | `/home/jam/.local/bin/piper` |
-| `aplay_bin` | Ruta a `aplay` | `/usr/bin/aplay` |
-| `voices_dir` | Directorio de modelos `.onnx` | `~/.local/share/piper-voices` |
-| `default_lang` | Idioma usado cuando no se detecta ninguno | `"es"` |
-| `ui_lang` | Idioma de la interfaz y mensajes (`""` = automático desde el entorno) | `""` |
-| `languages` | Mapa `código ISO 639-1 → {model_path, sample_rate}` | voces detectadas en `voices_dir` |
+| `speed` | Piper `--length_scale` (lower = faster) | `0.85` |
+| `buffer_us` | aplay `-B` buffer in microseconds | `500000` (0.5 s) |
+| `piper_bin` | Path to the Piper binary | `/home/jam/.local/bin/piper` |
+| `aplay_bin` | Path to `aplay` | `/usr/bin/aplay` |
+| `voices_dir` | Directory containing `.onnx` models | `~/.local/share/piper-voices` |
+| `default_lang` | Language used when detection has no match | `"es"` |
+| `ui_lang` | UI/message language (`""` = auto-detect from environment) | `""` |
+| `languages` | Map `ISO 639-1 code → {model_path, sample_rate}` | voices detected in `voices_dir` |
 
-Si `sample_rate` es `0` o no está presente, se lee automáticamente del archivo `.onnx.json` vecino (`audio.sample_rate`).
+If `sample_rate` is `0` or missing, it is read automatically from the adjacent `.onnx.json` file (`audio.sample_rate`).
 
-## Arquitectura
+## Architecture
 
-```
+```text
 sayflow/
-├── main.go                       # --toggle / --read (headless) vs GUI Fyne
-├── ui.go                         # Ventana Fyne con 2 pestañas
-└── internal/
-    ├── config/config.go          # config.json y lectura de sample_rate
-    ├── clipboard/clipboard.go    # selección Wayland / X11
-    ├── detector/detector.go      # limpieza PDF, split y agrupación por idioma
-    ├── engine/engine.go          # pool Piper + aplay único + PID file / toggle
-    ├── i18n/i18n.go              # integración GNU gettext y detección de locale
-    └── models/downloader.go      # catálogo HF + descarga atómica con progreso
-locale/
-├── sayflow.pot                   # plantilla de msgids extraída con xgettext
-└── <lang>/LC_MESSAGES/sayflow.po # catálogos: es, fr, pt, de (en = msgids)
+├── cmd/
+│   └── sayflow/
+│       └── main.go               # entrypoint: --toggle / --stop / --read vs GUI
+├── internal/
+│   ├── ui/
+│   │   └── ui.go                 # Fyne window with 2 tabs
+│   ├── config/config.go          # config.json and sample_rate loading
+│   ├── clipboard/clipboard.go    # Wayland / X11 selection
+│   ├── detector/detector.go      # PDF cleanup, sentence split, language grouping
+│   ├── engine/engine.go          # Piper pool + single aplay + PID file / toggle
+│   ├── i18n/i18n.go              # GNU gettext integration and locale detection
+│   └── models/downloader.go      # Hugging Face catalog + atomic download with progress
+├── locale/
+│   ├── sayflow.pot               # msgid template extracted with xgettext
+│   └── <lang>/LC_MESSAGES/
+│       └── sayflow.po            # catalogs: es, fr, pt, de (en = msgids)
+└── docs/
+    └── screenshots/              # README screenshots
 ```
 
-**Sincronización del motor:** cada Piper se lanza con `--output-raw --debug`. Después de cada bloque de texto se envía una línea centinela de solo puntuación (`.......... ..........`), que Piper registra en stderr como `phonemes=[]` sin producir PCM. Esperar ese log garantiza que todo el audio del bloque ya entró en el pipe compartido de `aplay` antes de permitir que escriba otro Piper, evitando solapamientos sin recurrir a timeouts heurísticos. Si una versión de Piper no emitiera ese log, hay un fallback con timeout que reinicia la voz.
+**Engine synchronization:** each Piper process is started with `--output-raw --debug`. After each text chunk, a punctuation-only sentinel line (`.......... ..........`) is sent; Piper logs it to stderr as `phonemes=[]` and produces zero PCM. Waiting for that log guarantees all chunk PCM was written to the shared `aplay` stdin pipe before another Piper writes, avoiding overlap without heuristic timeouts.
 
-## Internacionalización (GNU gettext)
+## Internationalization (GNU gettext)
 
-Los textos del código fuente están en inglés y se marcan con `i18n.T("...")` / `i18n.N("...", "...", n)`, que envuelven `gotext` (implementación Go de gettext). Los catálogos viven en `locale/<lang>/LC_MESSAGES/sayflow.po` y se cargan directamente desde `.po` (no hace falta compilar `.mo` para ejecutar la app).
+Source strings are in English and wrapped with `i18n.T("...")` / `i18n.N("...", "...", n)`, backed by `gotext` (a Go gettext implementation). Catalogs live in `locale/<lang>/LC_MESSAGES/sayflow.po` and are loaded directly from `.po` files (no `.mo` compilation required to run the app).
 
-- **Idioma activo**: si `ui_lang` está configurado, se usa ese; si no, se sigue el orden de gettext `LANGUAGE` → `LC_ALL` → `LC_MESSAGES` → `LANG` (por ejemplo `es_CO.UTF-8` usa el catálogo `es`, y si no hay coincidencia se muestran los msgids en inglés).
-- **Cambio en caliente**: elegir otro idioma en *Idioma de la interfaz* guarda `ui_lang`, reconfigura gettext y reconstruye la ventana sin reiniciar. También se sincroniza `LANGUAGE` y se completan los bundles internos de Fyne (p. ej. el marcador «(Select one)» de `widget.Select`, ausente en los catálogos base de Fyne v2.8.5) para evitar avisos de traducción en consola.
-- **Directorio de catálogos**: se busca en `SAYFLOW_LOCALES` (override), junto al binario (`locale/`), en el directorio actual, `~/.local/share/locale`, `/usr/local/share/locale` y `/usr/share/locale`.
-- **Añadir un idioma**: `mkdir -p locale/it/LC_MESSAGES && msginit -i locale/sayflow.pot -o locale/it/LC_MESSAGES/sayflow.po -l it`, traducir los `msgstr` y ejecutar `make i18n-compile` para validar. Para regenerar la plantilla tras modificar cadenas: `make i18n-update`.
+- **Active language**: uses `ui_lang` when configured; otherwise follows gettext precedence `LANGUAGE` → `LC_ALL` → `LC_MESSAGES` → `LANG` (for example `es_CO.UTF-8` uses the `es` catalog; unknown locales fall back to English msgids).
+- **Live switch**: changing *Interface language* in Settings saves `ui_lang`, reconfigures gettext, and rebuilds the window without restarting.
+- **Catalog lookup**: `SAYFLOW_LOCALES` (override), next to the binary (`locale/`), current directory, `~/.local/share/locale`, `/usr/local/share/locale`, `/usr/share/locale`.
+- **Add a language**: `mkdir -p locale/it/LC_MESSAGES && msginit -i locale/sayflow.pot -o locale/it/LC_MESSAGES/sayflow.po -l it`, translate `msgstr` entries, then run `make i18n-compile` to validate.
 
-## Solución de problemas
+## Troubleshooting
 
-- **No se reproduce nada en Wayland**: comprueba `wl-paste --primary` tras seleccionar texto. Algunos compositores requieren copiar al portapapeles (`Ctrl+C`) para que `wl-paste` sin `--primary` tenga contenido.
-- **Error de ALSA / «device busy»**: si usas PipeWire o PulseAudio, asegúrate de que el dispositivo `default` de ALSA esté disponible (`aplay -l`, `pactl info`).
-- **No se detecta un idioma**: el whitelist solo incluye los idiomas presentes en `languages`; agrega o descarga una voz para ese idioma.
-- **Logs del modo headless**: se escriben en `~/.config/sayflow/session.log`.
+- **No audio on Wayland**: check `wl-paste --primary` after selecting text. Some compositors require copying to the clipboard (`Ctrl+C`) so `wl-paste` (without `--primary`) has content.
+- **ALSA / “device busy”**: if you use PipeWire or PulseAudio, make sure the ALSA `default` device is available (`aplay -l`, `pactl info`).
+- **A language is not detected**: the whitelist only includes languages present in `languages`; add or download a voice for that language.
+- **Headless mode logs**: written to `~/.config/sayflow/session.log`.
 
-## Licencia
+## License
 
-Licenciado bajo **Apache License 2.0** (`SPDX-License-Identifier: Apache-2.0`). Consulta el texto completo en [`LICENSE`](LICENSE).
+Licensed under the **Apache License 2.0** (`SPDX-License-Identifier: Apache-2.0`). See [`LICENSE`](LICENSE).
 
 ## Tests
 
@@ -160,4 +182,4 @@ make test         # go test ./...
 make test-race    # go test -race ./...
 ```
 
-Los tests son herméticos: usan `t.TempDir()`, servidores `httptest`, scripts simulados de `wl-paste`/`xclip`/`piper`/`aplay` y un PID file temporal, sin depender de hardware de audio ni de conexión a Hugging Face.
+Tests are hermetic: they use `t.TempDir()`, `httptest` servers, fake `wl-paste`/`xclip`/`piper`/`aplay` scripts, and a temporary PID file, with no dependency on audio hardware or Hugging Face connectivity.

@@ -1,7 +1,7 @@
 // Copyright 2026 sayflow contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package main
+package ui
 
 import (
 	"encoding/json"
@@ -47,7 +47,7 @@ type uiApp struct {
 	voicesStatus   *widget.Label
 }
 
-func runUI(cfg config.Config) {
+func Run(cfg config.Config) {
 	// Make Fyne's own widget strings follow the configured UI language too.
 	if cfg.UILang != "" {
 		_ = os.Setenv("LANGUAGE", cfg.UILang)

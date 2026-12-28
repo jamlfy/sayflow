@@ -46,6 +46,7 @@ modules:
       - install -Dm755 sayflow /app/bin/sayflow
       - install -Dm644 flatpak/io.github.jamlfy.sayflow.desktop /app/share/applications/io.github.jamlfy.sayflow.desktop
       - install -Dm644 flatpak/io.github.jamlfy.sayflow.metainfo.xml /app/share/metainfo/io.github.jamlfy.sayflow.metainfo.xml
+      - install -Dm644 flatpak/io.github.jamlfy.sayflow.svg /app/share/icons/hicolor/scalable/apps/io.github.jamlfy.sayflow.svg
       - install -Dm644 LICENSE /app/share/licenses/io.github.jamlfy.sayflow/LICENSE
       - mkdir -p /app/share/sayflow/locale
       - cp -a locale/. /app/share/sayflow/locale/

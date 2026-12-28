@@ -31,3 +31,8 @@ go.work.sum
 *~
 .DS_Store
 Thumbs.db
+
+# Flatpak / empaquetado
+.flatpak-builder/
+build-dir/
+flatpak/build-dir/

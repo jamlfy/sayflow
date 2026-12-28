@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.jamlfy.sayflow</id>
+  <name>Sayflow</name>
+  <summary>Read selected text aloud with Piper</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer id="io.github.jamlfy.sayflow">
+    <name>sayflow contributors</name>
+  </developer>
+  <description>
+    <p>
+      Sayflow is a pure Go text-to-speech reader for Linux. It reads the current
+      text selection using Piper and aplay, with local language detection and a
+      native Fyne desktop interface.
+    </p>
+    <p>
+      It can run as a desktop app for configuration and voice downloads, or in
+      headless mode with a global shortcut using <code>sayflow --toggle</code>.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.jamlfy.sayflow.desktop</launchable>
+  <provides>
+    <binary>sayflow</binary>
+  </provides>
+  <categories>
+    <category>Utility</category>
+    <category>Accessibility</category>
+  </categories>
+  <keywords>
+    <keyword>TTS</keyword>
+    <keyword>text to speech</keyword>
+    <keyword>Piper</keyword>
+    <keyword>reader</keyword>
+    <keyword>accessibility</keyword>
+  </keywords>
+  <content_rating type="oars-1.1"/>
+  <url type="homepage">https://github.com/jamlfy/sayflow</url>
+  <url type="bugtracker">https://github.com/jamlfy/sayflow/issues</url>
+  <releases>
+    <release version="0.1.0" date="2026-12-27"/>
+  </releases>
+</component>

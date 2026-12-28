@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Sayflow
+GenericName=Text-to-Speech Reader
+Comment=Read selected text aloud with Piper
+Comment[es]=Lee en voz alta el texto seleccionado con Piper
+Exec=sayflow
+Icon=io.github.jamlfy.sayflow
+Terminal=false
+Categories=Utility;Accessibility;AudioVideo;
+Keywords=TTS;text-to-speech;reader;piper;clipboard;
+StartupNotify=true

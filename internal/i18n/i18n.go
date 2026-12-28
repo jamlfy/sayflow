@@ -153,7 +153,7 @@ func findLocaleDir() string {
 	if home, err := os.UserHomeDir(); err == nil {
 		candidates = append(candidates, filepath.Join(home, ".local", "share", "locale"))
 	}
-	candidates = append(candidates, "/usr/local/share/locale", "/usr/share/locale")
+	candidates = append(candidates, "/app/share/locale", "/usr/local/share/locale", "/usr/share/locale")
 
 	for _, dir := range candidates {
 		if hasCatalogs(dir) {

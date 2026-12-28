@@ -2,14 +2,14 @@
 
 Files:
 
-- `io.github.jamlfy.sayflow.yml`: Flatpak manifest (Freedesktop 24.08 + Go extension).
+- `io.github.jamlfy.sayflow.yml`: Flatpak manifest (Freedesktop 25.08 + Go extension).
 - `io.github.jamlfy.sayflow.desktop`: desktop entry.
 - `io.github.jamlfy.sayflow.metainfo.xml`: AppStream metadata.
 
 ## Build
 
 ```bash
-flatpak install flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08 org.freedesktop.Sdk.Extension.golang//24.08
+flatpak install flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08 org.freedesktop.Sdk.Extension.golang//25.08
 flatpak-builder --user --install --force-clean build-dir flatpak/io.github.jamlfy.sayflow.yml
 flatpak run io.github.jamlfy.sayflow
 ```

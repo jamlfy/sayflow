@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"fyne.io/fyne/v2"
-	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/test"
 
 	"github.com/jamlfy/sayflow/internal/config"
 	"github.com/jamlfy/sayflow/internal/i18n"
@@ -46,8 +46,9 @@ func TestGenerateScreenshots(t *testing.T) {
 		"en": {ModelPath: filepath.Join(voicesDir, "en_US-lessac-medium.onnx"), SampleRate: 22050},
 	}
 
-	a := app.NewWithID("sayflow.test")
-	w := a.NewWindow("sayflow")
+	a := test.NewTempApp(t)
+	w := test.NewWindow(nil)
+	w.Resize(fyne.NewSize(920, 680))
 	u := &uiApp{fyneApp: a, window: w, cfg: cfg}
 
 	// Preload a fake catalog so the download tab renders without network.

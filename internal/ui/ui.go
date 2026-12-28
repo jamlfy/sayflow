@@ -114,10 +114,10 @@ func (u *uiApp) configTab() fyne.CanvasObject {
 
 	u.uiLangSelect = u.buildUILangSelect()
 
+	u.status = widget.NewLabel("")
+
 	u.langBox = container.NewVBox()
 	u.refreshLanguages()
-
-	u.status = widget.NewLabel("")
 
 	settings := container.NewVBox(
 		widget.NewLabel(i18n.T("Reading speed (--length_scale)")),
@@ -219,7 +219,7 @@ func (u *uiApp) refreshLanguages() {
 					break
 				}
 			}
-			if modelPath == "" || modelPath == sameOrCurrentPath(voice.ModelPath, modelPath) {
+			if modelPath == "" || samePath(voice.ModelPath, modelPath) || filepath.Base(voice.ModelPath) == modelPath {
 				return
 			}
 			sr, err := config.SampleRateFromModel(modelPath)
@@ -260,13 +260,6 @@ func (u *uiApp) refreshLanguages() {
 		u.langBox.Add(row)
 	}
 	u.langBox.Refresh()
-}
-
-func sameOrCurrentPath(current, selected string) string {
-	if samePath(current, selected) {
-		return selected
-	}
-	return ""
 }
 
 func (u *uiApp) installedVoicePathsForLang(lang string) []string {
@@ -376,7 +369,9 @@ func (u *uiApp) saveConfig() {
 }
 
 func (u *uiApp) setStatus(msg string) {
-	u.status.SetText(msg)
+	if u.status != nil {
+		u.status.SetText(msg)
+	}
 }
 
 func mustConfigPath() string {

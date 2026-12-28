@@ -1,4 +1,4 @@
-module sayflow
+module github.com/jamlfy/sayflow
 
 go 1.22.2
 

@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install Fyne build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev libxkbcommon-dev
+
+      - name: Test
+        run: make test
+
+      - name: Build Linux binary
+        run: |
+          go build -trimpath -ldflags="-s -w" -o dist/sayflow ./cmd/sayflow
+          cp README.md LICENSE dist/
+          tar -C dist -czf dist/sayflow-linux-amd64.tar.gz sayflow README.md LICENSE
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sayflow-linux-amd64
+          path: dist/sayflow-linux-amd64.tar.gz
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/sayflow-linux-amd64.tar.gz
+          generate_release_notes: true

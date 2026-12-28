@@ -18,11 +18,11 @@ import (
 	"fyne.io/fyne/v2/storage"
 	"fyne.io/fyne/v2/widget"
 
-	"sayflow/internal/config"
-	"sayflow/internal/detector"
-	"sayflow/internal/engine"
-	"sayflow/internal/i18n"
-	"sayflow/internal/models"
+	"github.com/jamlfy/sayflow/internal/config"
+	"github.com/jamlfy/sayflow/internal/detector"
+	"github.com/jamlfy/sayflow/internal/engine"
+	"github.com/jamlfy/sayflow/internal/i18n"
+	"github.com/jamlfy/sayflow/internal/models"
 )
 
 type uiApp struct {

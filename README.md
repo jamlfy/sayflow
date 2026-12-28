@@ -30,9 +30,24 @@ A pure Go text-to-speech (TTS) reader for Linux with a native **Fyne v2** deskto
 
 ## Build and install
 
+Quick install (after cloning):
+
+```bash
+make install
+```
+
+This builds `sayflow` and installs it to `~/.local/bin/sayflow` (make sure `~/.local/bin` is in your `PATH`), and also installs the desktop entry.
+
+You can also install with Go:
+
+```bash
+go install github.com/jamlfy/sayflow/cmd/sayflow@latest
+```
+
+Or build manually:
+
 ```bash
 make build          # builds ./sayflow
-make install        # installs the binary to ~/.local/bin/sayflow
 make test           # runs unit tests
 make vet            # go vet
 make fmt            # gofmt -w .
@@ -42,7 +57,7 @@ make i18n-update    # updates .po files with msgmerge
 make i18n-compile   # validates and compiles .po files to .mo
 ```
 
-You can also build directly:
+Direct Go build:
 
 ```bash
 go build -o sayflow ./cmd/sayflow
@@ -183,3 +198,18 @@ make test-race    # go test -race ./...
 ```
 
 Tests are hermetic: they use `t.TempDir()`, `httptest` servers, fake `wl-paste`/`xclip`/`piper`/`aplay` scripts, and a temporary PID file, with no dependency on audio hardware or Hugging Face connectivity.
+
+## CI / Automation
+
+GitHub Actions workflows in `.github/workflows/`:
+
+- `ci.yml`: runs formatting check, `make vet`, `make test`, and a CI-safe build on pushes/PRs.
+- `release.yml`: builds a Linux release binary on `v*` tags and publishes a GitHub Release artifact.
+- `screenshots.yml`: regenerates UI screenshots (`make screenshots`) and uploads them as artifacts (and commits updates on main).
+- `flatpak.yml`: builds the Flatpak manifest.
+
+Generate screenshots locally:
+
+```bash
+make screenshots
+```

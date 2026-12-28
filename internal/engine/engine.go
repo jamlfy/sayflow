@@ -22,10 +22,10 @@ import (
 	"syscall"
 	"time"
 
-	"sayflow/internal/clipboard"
-	"sayflow/internal/config"
-	"sayflow/internal/detector"
-	"sayflow/internal/i18n"
+	"github.com/jamlfy/sayflow/internal/clipboard"
+	"github.com/jamlfy/sayflow/internal/config"
+	"github.com/jamlfy/sayflow/internal/detector"
+	"github.com/jamlfy/sayflow/internal/i18n"
 )
 
 // PIDFile holds the PID of the active headless reader process group leader.

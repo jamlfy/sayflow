@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"sayflow/internal/config"
+	"github.com/jamlfy/sayflow/internal/config"
 )
 
 // URLs are variables so tests can point them at a local HTTP server.

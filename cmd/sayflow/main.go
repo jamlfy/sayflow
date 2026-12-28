@@ -10,10 +10,10 @@ import (
 	"fmt"
 	"os"
 
-	"sayflow/internal/config"
-	"sayflow/internal/engine"
-	"sayflow/internal/i18n"
-	"sayflow/internal/ui"
+	"github.com/jamlfy/sayflow/internal/config"
+	"github.com/jamlfy/sayflow/internal/engine"
+	"github.com/jamlfy/sayflow/internal/i18n"
+	"github.com/jamlfy/sayflow/internal/ui"
 )
 
 func main() {

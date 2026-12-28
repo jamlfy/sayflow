@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"sayflow/internal/config"
-	"sayflow/internal/detector"
+	"github.com/jamlfy/sayflow/internal/config"
+	"github.com/jamlfy/sayflow/internal/detector"
 )
 
 func withTempPIDFile(t *testing.T) string {

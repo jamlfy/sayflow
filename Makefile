@@ -25,7 +25,7 @@ I18N_DOMAIN := sayflow
 LOCALE_DIR  := locale
 I18N_SOURCES := cmd/sayflow/main.go internal/ui/ui.go internal/engine/engine.go
 
-.PHONY: all build run toggle install test test-race vet fmt deps clean i18n-extract i18n-update i18n-compile
+.PHONY: all build run toggle install install-go test test-race vet fmt deps clean i18n-extract i18n-update i18n-compile screenshots
 
 all: build
 
@@ -45,6 +45,12 @@ toggle: build
 install: build
 	install -d $(PREFIX)/bin
 	install -m 0755 $(BINARY) $(PREFIX)/bin/$(BINARY)
+	install -d $(HOME)/.local/share/applications
+	install -m 0644 flatpak/io.github.jamlfy.sayflow.desktop $(HOME)/.local/share/applications/io.github.jamlfy.sayflow.desktop
+
+## Instala desde GitHub con Go (requiere Go y dependencias de Fyne)
+install-go:
+	$(GO) install github.com/jamlfy/sayflow/cmd/sayflow@latest
 
 ## Ejecuta los tests unitarios (usa -tags=ci automáticamente si faltan headers)
 test:
@@ -69,6 +75,10 @@ deps:
 ## Elimina el binario compilado
 clean:
 	rm -f $(BINARY)
+
+## Genera capturas de la UI en docs/screenshots/ (requiere -tags=ci)
+screenshots:
+	SAYFLOW_GENERATE_SCREENSHOTS=1 $(GO) test $(CI_TAGS_FLAG) -run TestGenerateScreenshots -v ./internal/ui/
 
 ## Extrae los msgids a locale/sayflow.pot (requiere GNU gettext)
 i18n-extract:

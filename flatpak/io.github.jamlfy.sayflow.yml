@@ -38,11 +38,9 @@ modules:
       env:
         GO111MODULE: 'on'
         GOTOOLCHAIN: local
-      # Needed to fetch Go modules during build (for Flathub, vendor deps instead).
-      build-args:
-        - --share=network
+        GOFLAGS: -mod=vendor
     build-commands:
-      - go build -trimpath -o sayflow ./cmd/sayflow
+      - go build -trimpath -mod=vendor -o sayflow ./cmd/sayflow
       - install -Dm755 sayflow /app/bin/sayflow
       - install -Dm644 flatpak/io.github.jamlfy.sayflow.desktop /app/share/applications/io.github.jamlfy.sayflow.desktop
       - install -Dm644 flatpak/io.github.jamlfy.sayflow.metainfo.xml /app/share/metainfo/io.github.jamlfy.sayflow.metainfo.xml

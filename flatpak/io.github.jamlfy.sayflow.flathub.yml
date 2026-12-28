@@ -1,0 +1,56 @@
+app-id: io.github.jamlfy.sayflow
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.golang
+command: sayflow
+
+finish-args:
+  # Fyne GUI (Wayland/X11 + GPU)
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  # Audio playback (aplay/PipeWire/Pulse)
+  - --socket=pulseaudio
+  # Read the current text selection (best-effort; portal-backed clipboard is preferred)
+  - --talk-name=org.freedesktop.Flatpak
+  # Access to config, downloaded voices and Piper binary
+  - --filesystem=xdg-config/sayflow:create
+  - --filesystem=xdg-data/piper-voices:create
+  - --filesystem=home/.local/bin:ro
+  # Network for downloading voice models from Hugging Face
+  - --share=network
+  # Locale catalogs installed by this manifest
+  - --env=SAYFLOW_LOCALES=/app/share/sayflow/locale
+
+build-options:
+  append-path: /usr/lib/sdk/golang/bin
+  env:
+    GOBIN: /app/bin
+    GOROOT: /usr/lib/sdk/golang
+
+modules:
+  - name: sayflow
+    buildsystem: simple
+    build-options:
+      env:
+        GO111MODULE: 'on'
+        GOTOOLCHAIN: local
+        GOFLAGS: -mod=vendor
+    build-commands:
+      - go build -trimpath -mod=vendor -o sayflow ./cmd/sayflow
+      - install -Dm755 sayflow /app/bin/sayflow
+      - install -Dm644 flatpak/io.github.jamlfy.sayflow.desktop /app/share/applications/io.github.jamlfy.sayflow.desktop
+      - install -Dm644 flatpak/io.github.jamlfy.sayflow.metainfo.xml /app/share/metainfo/io.github.jamlfy.sayflow.metainfo.xml
+      - install -Dm644 flatpak/io.github.jamlfy.sayflow.svg /app/share/icons/hicolor/scalable/apps/io.github.jamlfy.sayflow.svg
+      - install -Dm644 LICENSE /app/share/licenses/io.github.jamlfy.sayflow/LICENSE
+      - mkdir -p /app/share/sayflow/locale
+      - cp -a locale/. /app/share/sayflow/locale/
+    sources:
+      - type: git
+        url: https://github.com/jamlfy/sayflow.git
+        tag: v0.1.0
+        # Reemplaza commit con el hash real del tag/commit publicado:
+        # commit: <FULL_COMMIT_HASH>

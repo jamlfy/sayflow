@@ -52,5 +52,4 @@ modules:
       - type: git
         url: https://github.com/jamlfy/sayflow.git
         tag: v0.1.0
-        # Reemplaza commit con el hash real del tag/commit publicado:
-        # commit: <FULL_COMMIT_HASH>
+        commit: 5059b43e01bb2ae285657b0a336a3c66c4fda3d5

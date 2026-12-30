@@ -33,15 +33,16 @@ func installFakeTools(t *testing.T) (piperBin, aplayBin, piperLog, aplayLog, apl
 	aplayLog = filepath.Join(dir, "aplay.log")
 	aplayOut = filepath.Join(dir, "aplay.raw")
 
-	piperScript := `#!/bin/sh
-echo "START $$ $*" >> "$FAKE_PIPER_LOG"
-while IFS= read -r line; do
-  if [ "$line" = ".......... .........." ]; then
-    echo "DEBUG:piper_tts.voice:text=$line, phonemes=[]" >&2
-  else
-    printf 'PCM:%s\n' "$line"
-  fi
-done
+	piperScript := `#!/usr/bin/env python3
+import os, sys
+with open(os.environ["FAKE_PIPER_LOG"], "a") as f:
+    f.write("START %d %s\n" % (os.getpid(), " ".join(sys.argv[1:])))
+for line in iter(sys.stdin.readline, ''):
+    line = line.rstrip("\n")
+    if line == ".......... ..........":
+        print("DEBUG:piper_tts.voice:text=%s, phonemes=[]" % line, file=sys.stderr, flush=True)
+    else:
+        print("PCM:%s" % line, flush=True)
 `
 	aplayScript := `#!/bin/sh
 echo "START $$ $*" >> "$FAKE_APLAY_LOG"
@@ -179,6 +180,7 @@ func TestEngineHotPoolAndSingleAplay(t *testing.T) {
 	if err := e.SpeakSegments(segments); err != nil {
 		t.Fatal(err)
 	}
+	e.Close() // drain aplay so output is fully flushed
 	aLog, err := os.ReadFile(aplayLog)
 	if err != nil {
 		t.Fatal(err)
